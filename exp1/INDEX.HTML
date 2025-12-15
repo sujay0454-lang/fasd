@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width,initial-scale=1">
+	<title>Simple Demo (HTML)</title>
+	<style>
+		body { font-family: Arial, sans-serif; max-width:720px; margin:40px auto; padding:0 16px; }
+		label { display:block; margin-top:12px; font-weight:600; }
+		input, textarea { width:100%; padding:8px; margin-top:6px; box-sizing:border-box; }
+		button { margin-top:12px; padding:10px 14px; }
+		.output { margin-top:18px; padding:12px; background:#f7f7f7; border:1px solid #e0e0e0; }
+		.muted { color:#666; font-size:0.95em }
+	</style>
+</head>
+<body>
+	<h1>Simple Demo (HTML)</h1>
+	<p class="muted">This page replicates the small interactive Python CLI as a web form.</p>
+
+	<form id="demoForm">
+		<label for="name">Name</label>
+		<input id="name" name="name" placeholder="Enter your name" required>
+
+		<label for="age">Age (years)</label>
+		<input id="age" name="age" type="number" min="0" placeholder="Enter your age" required>
+
+		<label for="numbers">Comma-separated numbers (optional)</label>
+		<input id="numbers" name="numbers" placeholder="e.g. 1, 2.5, 3">
+
+		<button type="submit">Submit</button>
+		<button type="button" id="resetBtn">Reset</button>
+	</form>
+
+	<div id="result" class="output" aria-live="polite" hidden></div>
+
+	<script>
+		const form = document.getElementById('demoForm');
+		const result = document.getElementById('result');
+		const resetBtn = document.getElementById('resetBtn');
+
+		function parseNumbers(s) {
+			if (!s) return [];
+			return s.split(',').map(p => p.trim()).filter(p => p !== '').map(p => {
+				const n = Number(p);
+				return Number.isFinite(n) ? n : NaN;
+			}).filter(n => !Number.isNaN(n));
+		}
+
+		form.addEventListener('submit', (e) => {
+			e.preventDefault();
+			const name = document.getElementById('name').value.trim();
+			const ageVal = document.getElementById('age').value;
+			const numbersVal = document.getElementById('numbers').value.trim();
+
+			if (!name) {
+				alert('Please enter your name.');
+				return;
+			}
+
+			const age = Number(ageVal);
+			if (!Number.isFinite(age) || age < 0) {
+				alert('Please enter a valid non-negative age.');
+				return;
+			}
+
+			const nums = parseNumbers(numbersVal);
+
+			let html = `<strong>Hello, ${escapeHtml(name)}!</strong><br>`;
+			html += `Next year you'll be <strong>${age + 1}</strong> years old.<br>`;
+
+			if (nums.length) {
+				const total = nums.reduce((a,b) => a + b, 0);
+				const avg = total / nums.length;
+				html += `You entered ${nums.length} number(s). Sum = <strong>${total.toFixed(2)}</strong>, Average = <strong>${avg.toFixed(2)}</strong>.<br>`;
+			} else {
+				html += 'No numbers were provided.<br>';
+			}
+
+			html += `Your name reversed is: <strong>${escapeHtml(name.split('').reverse().join(''))}</strong>`;
+
+			result.innerHTML = html;
+			result.hidden = false;
+		});
+
+		resetBtn.addEventListener('click', () => {
+			form.reset();
+			result.hidden = true;
+			result.innerHTML = '';
+		});
+
+		function escapeHtml(s) {
+			return s.replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+		}
+	</script>
+</body>
+</html>
